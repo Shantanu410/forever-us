@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');
+
+body {
+    height: 100vh;
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at top, #ff9eb3, #b3003b);
+    font-family: Arial, sans-serif;
+    overflow: hidden;
+}
+
+/* Soft glow overlay */
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+    pointer-events: none;
+}
+
+/* Falling hearts (slow) */
+.falling-heart {
+    position: fixed;
+    top: -20px;
+    font-size: 22px;
+    animation: fall 12s linear infinite;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh);
+        opacity: 0;
+    }
+}
+
+.box {
+    text-align: center;
+    background: rgba(255,255,255,0.15);
+    padding: 40px 50px;
+    border-radius: 30px;
+    box-shadow: 0 0 50px rgba(255,0,120,0.7);
+    z-index: 2;
+    backdrop-filter: blur(6px);
+}
+
+h1 {
+    color: white;
+    font-size: 36px;
+    font-family: 'Great Vibes', cursive;
+    margin-bottom: 10px;
+}
+
+#timer {
+    color: #ffe6ef;
+    font-size: 20px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+}
+
+button {
+    padding: 14px 35px;
+    font-size: 18px;
+    margin: 12px;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+#yes {
+    background: linear-gradient(to right, #ff0033, #ff66a3);
+    color: white;
+}
+
+#no {
+    background: gray;
+    color: white;
+    position: absolute;
+}
+
+#message {
+    color: white;
+    font-size: 20px;
+    margin-top: 20px;
+    min-height: 90px;
+    text-align: center;      /* CENTER FIX */
+    line-height: 1.8;        /* EVEN SPACING */
+}
+
+/* Signature */
+.signature {
+    text-align: right;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* Floating hearts */
+.heart {
+    position: absolute;
+    font-size: 26px;
+    animation: floatUp 5s linear forwards;
+}
+
+@keyframes floatUp {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-300px); opacity: 0; }
+}
+
+/* Fireworks */
+.firework {
+    position: fixed;
+    font-size: 20px;
+    animation: boom 1.8s ease-out forwards;
+}
+
+@keyframes boom {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(3); opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+    <h1>Priyanka, will you be my Valentine? 💖</h1>
+
+    <div id="timer"></div>
+
+    <button id="yes">Yes ❤️</button>
+    <button id="no">No 😜</button>
+
+    <div id="message"></div>
+
+    <br>
+    <button onclick="goFull()">Fullscreen 🎬</button>
+</div>
+
+<audio id="bgMusic" src="song.mp3" preload="auto" loop></audio>
+
+<script>
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const msg = document.getElementById("message");
+const music = document.getElementById("bgMusic");
+const timerDiv = document.getElementById("timer");
+
+const lines = [
+ "You just made my heart smile ❤️",
+ "I promise to care for you with all my heart 💘",
+ "You are my today and all my tomorrows 💕"
+];
+
+// Move No button
+noBtn.addEventListener("mouseover", () => {
+    noBtn.style.left = Math.random() * 400 + "px";
+    noBtn.style.top = Math.random() * 400 + "px";
+});
+
+// Falling hearts (slow)
+setInterval(() => {
+    let h = document.createElement("div");
+    h.className = "falling-heart";
+    h.innerHTML = "❤️";
+    h.style.left = Math.random() * 100 + "vw";
+    h.style.animationDuration = (10 + Math.random()*4) + "s";
+    document.body.appendChild(h);
+    setTimeout(()=>h.remove(),14000);
+}, 900);
+
+// Typewriter
+function typeWriter(text, index, callback) {
+    if (index < text.length) {
+        msg.innerHTML += text.charAt(index);
+        setTimeout(() => typeWriter(text, index + 1, callback), 60);
+    } else {
+        msg.innerHTML += "<br><br>";
+        if (callback) callback();
+    }
+}
+
+yesBtn.addEventListener("click", () => {
+    msg.innerHTML = "";
+    music.play();
+
+    let i = 0;
+    function showNextLine() {
+        if (i < lines.length) {
+            typeWriter(lines[i], 0, showNextLine);
+            i++;
+        } else {
+            msg.innerHTML += "<div class='signature'>- SHANTANU</div>";
+        }
+    }
+    showNextLine();
+
+    // Floating hearts
+    for(let i=0;i<30;i++){
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "❤️";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.top = window.innerHeight + "px";
+        document.body.appendChild(heart);
+        setTimeout(()=>heart.remove(),5000);
+    }
+
+    // Fireworks
+    for(let i=0;i<15;i++){
+        let fw = document.createElement("div");
+        fw.className = "firework";
+        fw.innerHTML = "✨";
+        fw.style.left = Math.random()*window.innerWidth+"px";
+        fw.style.top = Math.random()*window.innerHeight+"px";
+        document.body.appendChild(fw);
+        setTimeout(()=>fw.remove(),1800);
+    }
+});
+
+// Fullscreen
+function goFull(){
+    document.documentElement.requestFullscreen();
+}
+
+/* COUNTDOWN */
+const targetDate = new Date("Feb 14, 2026 00:00:00").getTime();
+
+setInterval(() => {
+    const now = new Date().getTime();
+    const diff = targetDate - now;
+
+    if (diff < 0) {
+        timerDiv.innerHTML = "💘 It's Valentine Time! 💘";
+        return;
+    }
+
+    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+    const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+    const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+    timerDiv.innerHTML =
+      days+" Days : "+hours+" Hours : "+minutes+" Min : "+seconds+" Sec";
+}, 1000);
+</script>
+
+</body>
+</html>
